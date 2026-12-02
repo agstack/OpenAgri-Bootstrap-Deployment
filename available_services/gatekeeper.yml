@@ -50,11 +50,33 @@ services:
       - DJANGO_STATIC_ROOT=${GATEKEEPER_DJANGO_STATIC_ROOT}
       - LOGIN_THROTTLE_ATTEMPTS=${LOGIN_THROTTLE_ATTEMPTS}
       - LOGIN_THROTTLE_WINDOW_SECONDS=${LOGIN_THROTTLE_WINDOW_SECONDS}
+      # Optional; unset values use GateKeeper's defaults (shown after :-). See example.env.
+      - LOGIN_THROTTLE_IDENTIFIER_ATTEMPTS=${LOGIN_THROTTLE_IDENTIFIER_ATTEMPTS:-20}
+      - LOGIN_THROTTLE_IP_ATTEMPTS=${LOGIN_THROTTLE_IP_ATTEMPTS:-50}
+      - GATEKEEPER_TRUSTED_PROXY_COUNT=${GATEKEEPER_TRUSTED_PROXY_COUNT:-1}
+      - JWT_ROTATE_REFRESH_TOKENS=${JWT_ROTATE_REFRESH_TOKENS:-false}
+      - GATEKEEPER_MAX_UPLOAD_MB=${GATEKEEPER_MAX_UPLOAD_MB:-10}
+      - GATEKEEPER_REGISTRATION_RATE=${GATEKEEPER_REGISTRATION_RATE:-10/hour}
+      - GATEKEEPER_CORS_ALLOW_CREDENTIALS=${GATEKEEPER_CORS_ALLOW_CREDENTIALS:-true}
+      - GATEKEEPER_UPSTREAM_CONNECT_TIMEOUT=${GATEKEEPER_UPSTREAM_CONNECT_TIMEOUT:-5}
+      - GATEKEEPER_UPSTREAM_READ_TIMEOUT=${GATEKEEPER_UPSTREAM_READ_TIMEOUT:-120}
+      - GATEKEEPER_SERVER_THREADS=${GATEKEEPER_SERVER_THREADS:-16}
+      - GATEKEEPER_CHANNEL_TIMEOUT_SECONDS=${GATEKEEPER_CHANNEL_TIMEOUT_SECONDS:-60}
+      - GATEKEEPER_OUTPUT_BUFFER_MB=${GATEKEEPER_OUTPUT_BUFFER_MB:-64}
+      # The services GateKeeper may forward to; it refuses any other address. The defaults are
+      # the services this repository starts, on its internal (http, private) Docker network.
+      - GK_ALLOWED_UPSTREAMS=${GK_ALLOWED_UPSTREAMS:-http://reporting:8006/,http://farmcalendar:8002/,http://weathersrv:8004/,http://pdm:8003/,http://irrigation:8005/}
+      - GK_ALLOW_HTTP_UPSTREAMS=${GK_ALLOW_HTTP_UPSTREAMS:-true}
+      - GK_ALLOW_PRIVATE_UPSTREAMS=${GK_ALLOW_PRIVATE_UPSTREAMS:-true}
+      # New accounts get a sample farm and parcel in Farm Calendar.
+      - GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION=${GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION:-true}
+      - GK_FARM_PROVISION_TIMEOUT_SECONDS=${GK_FARM_PROVISION_TIMEOUT_SECONDS:-10}
     depends_on:
       gatekeeper_db:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "curl --fail http://gatekeeper:8001/healthz || exit 1" ]
+      # --max-time ends each check before Docker's timeout, so stuck checks never pile up.
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --max-time 4 -o /dev/null http://gatekeeper:8001/healthz || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5
