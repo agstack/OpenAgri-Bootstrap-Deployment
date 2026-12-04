@@ -68,8 +68,8 @@ services:
       - GK_ALLOWED_UPSTREAMS=${GK_ALLOWED_UPSTREAMS:-http://reporting:8006/,http://farmcalendar:8002/,http://weathersrv:8004/,http://pdm:8003/,http://irrigation:8005/}
       - GK_ALLOW_HTTP_UPSTREAMS=${GK_ALLOW_HTTP_UPSTREAMS:-true}
       - GK_ALLOW_PRIVATE_UPSTREAMS=${GK_ALLOW_PRIVATE_UPSTREAMS:-true}
-      # New accounts get a sample farm and parcel in Farm Calendar.
-      - GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION=${GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION:-true}
+      # Set to true to give new accounts a sample farm and parcel in Farm Calendar.
+      - GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION=${GK_PROVISION_SAMPLE_FARM_ON_REGISTRATION:-false}
       - GK_FARM_PROVISION_TIMEOUT_SECONDS=${GK_FARM_PROVISION_TIMEOUT_SECONDS:-10}
     depends_on:
       gatekeeper_db:
